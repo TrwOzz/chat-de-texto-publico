@@ -1,9 +1,5 @@
 # Chat de texto para Content Warning
 
-> **Aviso de segurança**
->
-> Um download da versão 1.0.2 gerou um alerta de vírus. A causa ainda está em investigação. Mantenha a proteção do seu dispositivo ativa e aguarde o diagnóstico antes de instalar ou compartilhar o mod.
-
 O mod usa o carregador de plugins do Content Warning para Windows. Cada jogador precisa do mod para ler mensagens e ouvir a voz sintetizada. Quem joga sem o mod pode continuar na sala.
 
 ## Instalar
