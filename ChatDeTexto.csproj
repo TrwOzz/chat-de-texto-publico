@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <ProjectReference Include="speech\ChatDeTexto.Voz.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+    <None Include="speech\bin\$(Configuration)\net48\ChatDeTexto.Voz.exe" Link="ChatDeTexto.Voz.exe" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Update="@(Reference)" Private="false" />
+    <InternalsVisibleTo Include="ChatDeTexto.Tests" />
+  </ItemGroup>
+  <Target Name="Package" DependsOnTargets="Build">
+    <PropertyGroup>
+      <Stage>$(IntermediateOutputPath)package</Stage>
+    </PropertyGroup>
+    <MakeDir Directories="dist" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)ChatDeTexto.Voz.exe;README.md" DestinationFolder="$(Stage)\Plugins\ChatDeTexto" />
+    <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="dist\ChatDeTexto.zip" Overwrite="true" />
+  </Target>
+</Project>

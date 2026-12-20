@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Content Warning</GameDir>
+    <ManagedDir>$(GameDir)\Content Warning_Data\Managed</ManagedDir>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'ChatDeTexto.Voz'">
+    <Reference Include="$(ManagedDir)\Assembly-CSharp.dll" />
+    <Reference Include="$(ManagedDir)\0Harmony.dll" />
+    <Reference Include="$(ManagedDir)\ModalAssembly.dll" />
+    <Reference Include="$(ManagedDir)\Newtonsoft.Json.dll" />
+    <Reference Include="$(ManagedDir)\Photon3Unity3D.dll" />
+    <Reference Include="$(ManagedDir)\PhotonRealtime.dll" />
+    <Reference Include="$(ManagedDir)\PhotonUnityNetworking.dll" />
+    <Reference Include="$(ManagedDir)\PhotonVoice.API.dll" />
+    <Reference Include="$(ManagedDir)\Unity.InputSystem.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.AudioModule.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.CoreModule.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.IMGUIModule.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.InputLegacyModule.dll" />
+    <Reference Include="$(ManagedDir)\UnityEngine.TextRenderingModule.dll" />
+    <Reference Include="$(ManagedDir)\Zorro.Core.Runtime.dll" />
+  </ItemGroup>
+  <Target Name="CheckGamePath" BeforeTargets="ResolveAssemblyReferences" Condition="'$(MSBuildProjectName)' != 'ChatDeTexto.Voz'">
+    <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="Content Warning não encontrado em $(GameDir). Informe a pasta do jogo com -p:GameDir=&quot;caminho&quot;." />
+  </Target>
+</Project>

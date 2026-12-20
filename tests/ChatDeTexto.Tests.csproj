@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChatDeTexto.csproj" />
+    <None Include="$(GameDir)\Content Warning_Data\Plugins\x86_64\opus_egpv.dll" Link="opus_egpv.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
