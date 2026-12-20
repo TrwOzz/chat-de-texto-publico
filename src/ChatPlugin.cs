@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ChatDeTexto;
 
-[ContentWarningPlugin(Id, "1.0.2", true)]
+[ContentWarningPlugin(Id, "1.0.3", true)]
 internal static class ChatPlugin
 {
     private const string Id = "br.chatdetexto";
@@ -23,5 +23,5 @@ internal static class ChatPlugin
         harmony.Patch(AccessTools.Method(typeof(CursorClicker), "LateUpdate"), input);
     }
 
-    private static bool AllowGameInput() => !Controller.IsTyping;
+    private static bool AllowGameInput() => !Controller.BlocksGameInput;
 }

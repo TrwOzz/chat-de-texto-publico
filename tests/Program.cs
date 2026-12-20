@@ -15,7 +15,7 @@ internal static class Program
     {
         Action[] tests =
         {
-            PluginDiscovery, EnterFromKeyboard, VoiceShortcuts, MenuShortcuts, VoiceFromKeyboard,
+            PluginDiscovery, OpenWithT, JumpAndChat, EnterFromKeyboard, VoiceShortcuts, MenuShortcuts, VoiceFromKeyboard,
             RoundTrip, CancelOrBlank, RetryAfterFailure, InvalidPackets,
             SenderRestrictions, MessageLimits, SenderCooldown, BoundedHistory, PortugueseSpeech,
             VoiceDelivery, VoicePermissions, InvalidAudio, MenuControls, SavedVoice, LongSpeech
@@ -108,6 +108,59 @@ internal static class Program
         Equal("Ana #1: Atenção, a câmera!", joao.History.Lines[0].Text);
     }
 
+    private static void OpenWithT()
+    {
+        foreach (var (legacy, modern) in new[] { (KeyCode.T, Key.None), (KeyCode.None, Key.T), (KeyCode.T, Key.T) })
+        {
+            var chat = NewSession();
+            var menu = new VoiceMenu(chat.Settings);
+            var keyboard = new ChatKeyboard(code => code == legacy, key => key == modern, () => true);
+            Equal(true, keyboard.CapturesGameInput(chat));
+            keyboard.Read(chat, menu, UnexpectedSend, UnexpectedPreview);
+            Equal(true, chat.IsOpen);
+            Equal("", chat.Draft);
+            Equal(true, keyboard.IsOpeningKey(KeyCode.T, '\0'));
+            Equal(true, keyboard.IsOpeningKey(KeyCode.None, 't'));
+            Equal(true, keyboard.IsOpeningKey(KeyCode.None, 'T'));
+            Equal(false, keyboard.IsOpeningKey(KeyCode.None, 'a'));
+            chat.Draft = "Teste";
+            keyboard.Read(chat, menu, UnexpectedSend, UnexpectedPreview);
+            Equal(false, keyboard.IsOpeningKey(KeyCode.T, 't'));
+            Equal(true, chat.IsOpen);
+            Equal("Teste", chat.Draft);
+        }
+    }
+
+    private static void JumpAndChat()
+    {
+        var chat = NewSession();
+        var menu = new VoiceMenu(chat.Settings);
+        var pressed = Key.Space;
+        bool holdingT = false;
+        var keyboard = new ChatKeyboard(_ => false, key => key == pressed, () => holdingT);
+        void Read() => keyboard.Read(chat, menu, UnexpectedSend, UnexpectedPreview);
+
+        Equal(false, keyboard.CapturesGameInput(chat));
+        Read();
+        Equal(false, chat.IsOpen);
+        pressed = Key.T;
+        holdingT = true;
+        Equal(true, keyboard.CapturesGameInput(chat));
+        Read();
+        pressed = Key.None;
+        Read();
+        Equal(true, keyboard.IsOpeningKey(KeyCode.None, 't'));
+        holdingT = false;
+        Read();
+        Equal(false, keyboard.IsOpeningKey(KeyCode.None, 't'));
+        pressed = Key.Space;
+        Equal(true, keyboard.CapturesGameInput(chat));
+        pressed = Key.Escape;
+        Read();
+        pressed = Key.Space;
+        Equal(false, keyboard.CapturesGameInput(chat));
+    }
+
     private static void EnterFromKeyboard()
     {
         foreach (var (legacy, modern) in new[] { (KeyCode.Return, Key.None), (KeyCode.KeypadEnter, Key.None),
@@ -125,9 +178,13 @@ internal static class Program
             });
 
             var menu = new VoiceMenu(chat.Settings);
-            var keyboard = new ChatKeyboard(code => code == legacy, key => key == modern);
-            var idle = new ChatKeyboard(_ => false, _ => false);
+            var keyboard = new ChatKeyboard(code => code == legacy, key => key == modern, () => false);
+            var idle = new ChatKeyboard(_ => false, _ => false, () => false);
+            Equal(false, keyboard.CapturesGameInput(chat));
             keyboard.Read(chat, menu, Submit, UnexpectedPreview);
+            Equal(false, chat.IsOpen);
+            var open = new ChatKeyboard(code => code == KeyCode.T, _ => false, () => true);
+            open.Read(chat, menu, Submit, UnexpectedPreview);
             Equal(true, chat.IsOpen);
             chat.Draft = "olá";
             idle.Read(chat, menu, Submit, UnexpectedPreview);
@@ -151,7 +208,7 @@ internal static class Program
         var menu = new VoiceMenu(chat.Settings);
         var notices = new System.Collections.Generic.List<string>();
         menu.Changed += notices.Add;
-        void Press(Key key, KeyCode legacy = KeyCode.None) => new ChatKeyboard(k => k == legacy, k => k == key)
+        void Press(Key key, KeyCode legacy = KeyCode.None) => new ChatKeyboard(k => k == legacy, k => k == key, () => false)
             .Read(chat, menu, UnexpectedSend, UnexpectedPreview);
 
         Press(Key.F7);
@@ -178,7 +235,7 @@ internal static class Program
         var chat = NewSession();
         var menu = new VoiceMenu(chat.Settings);
         int previews = 0;
-        void Press(Key key) => new ChatKeyboard(_ => false, k => k == key)
+        void Press(Key key) => new ChatKeyboard(_ => false, k => k == key, () => false)
             .Read(chat, menu, UnexpectedSend, () => previews++);
 
         Press(Key.Tab);
@@ -195,7 +252,7 @@ internal static class Program
         Press(Key.F9);
         Equal(false, chat.InMenu);
         Equal(false, chat.IsOpen);
-        Press(Key.Enter);
+        Press(Key.T);
         chat.Draft = "rascunho";
         Press(Key.Tab);
         Equal(true, chat.InMenu);
@@ -213,10 +270,10 @@ internal static class Program
         var menu = new VoiceMenu(chat.Settings);
         string spoken = "";
         chat.SpeechRequested += (_, text) => spoken = text;
-        void Press(KeyCode key) => new ChatKeyboard(k => k == key, _ => false)
+        void Press(KeyCode key) => new ChatKeyboard(k => k == key, _ => false, () => false)
             .Read(chat, menu, draft => draft.Submit(1, 0, _ => true), UnexpectedPreview);
 
-        Press(KeyCode.Return);
+        Press(KeyCode.T);
         chat.Draft = "Olá!";
         Press(KeyCode.F9);
         Press(KeyCode.F7);

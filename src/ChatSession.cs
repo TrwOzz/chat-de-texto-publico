@@ -15,6 +15,7 @@ internal sealed class ChatSession(PhotonRoom room, VoiceSettings settings)
     internal ChatHistory History { get; } = new();
     internal bool IsOpen { get; private set; }
     internal bool InMenu { get; set; }
+    internal bool UsesKeyboard => IsOpen || InMenu;
     internal string Draft { get; set; } = string.Empty;
     internal string Notice { get; private set; } = string.Empty;
     internal event Action<int, string>? SpeechRequested;

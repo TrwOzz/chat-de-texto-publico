@@ -14,7 +14,7 @@ O mod dispensa BepInEx. A síntese de voz do Windows usa o .NET Framework 4.8.
 
 ## Conversar
 
-Entre em uma partida. Pressione **Enter** para escrever e **Enter** de novo para enviar. **Esc** cancela. O chat aceita até 180 caracteres e guarda as oito mensagens mais recentes até você sair da sala.
+Entre em uma partida. Pressione **T** para abrir o chat sem pular, **Enter** para enviar e **Esc** para cancelar. Com o chat aberto, você pode digitar a letra T normalmente. O chat aceita até 180 caracteres e guarda as oito mensagens mais recentes até você sair da sala.
 
 O texto chega à sala toda. **F7** liga ou desliga a leitura das suas mensagens em voz alta. **F8** liga ou desliga a voz sintetizada dos outros jogadores. Os dois atalhos funcionam com o chat aberto ou fechado. Um aviso na tela confirma a mudança quando o chat está fechado.
 
@@ -26,7 +26,7 @@ A voz acompanha o personagem e usa a distância, o volume e a obstrução do áu
 
 ## Escolher uma voz
 
-1. Pressione **F9** durante a partida ou abra o chat com **Enter** e pressione **Tab**.
+1. Pressione **F9** durante a partida ou abra o chat com **T** e pressione **Tab**.
 2. Use as setas para cima e para baixo para escolher uma opção. Use as setas para os lados para alterá-la.
 3. Pressione **Enter** para ouvir uma prévia local. Ajuste o tom, a velocidade e o volume. **Ouvir minha voz** controla se você ouve suas próprias mensagens.
 4. Pressione **Esc** ou **F9** para voltar. O mod salva os ajustes e mantém o texto que você estava escrevendo.

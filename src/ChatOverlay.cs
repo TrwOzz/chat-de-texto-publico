@@ -30,8 +30,8 @@ internal sealed class ChatOverlay
         var lines = chat.History.Lines;
         string notice = menu.Notice;
         if (notice.Length == 0 && now < hintUntil)
-            notice = "Enter   Chat da sala      F9   Vozes";
-        if (!chat.InMenu && !chat.IsOpen && notice.Length == 0
+            notice = "T   Chat da sala      F9   Vozes";
+        if (!chat.UsesKeyboard && notice.Length == 0
             && (lines.Count == 0 || !lines[^1].IsRecent(now)))
             return;
 

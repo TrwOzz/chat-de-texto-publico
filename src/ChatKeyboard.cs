@@ -4,14 +4,25 @@ using UnityEngine.InputSystem;
 
 namespace ChatDeTexto;
 
-internal sealed class ChatKeyboard(Func<KeyCode, bool> legacy, Func<Key, bool> modern)
+internal sealed class ChatKeyboard(Func<KeyCode, bool> legacy, Func<Key, bool> modern, Func<bool> openKeyHeld)
 {
+    private bool suppressOpeningKey;
+
     private bool Pressed(KeyCode code, Key key) => legacy(code) || modern(key);
 
+    private bool OpenPressed => Pressed(KeyCode.T, Key.T);
     private bool Enter => Pressed(KeyCode.Return, Key.Enter) || Pressed(KeyCode.KeypadEnter, Key.NumpadEnter);
+
+    internal bool CapturesGameInput(ChatSession chat) => chat.UsesKeyboard || OpenPressed;
+
+    internal bool IsOpeningKey(KeyCode code, char character) =>
+        suppressOpeningKey && (code == KeyCode.T || character is 't' or 'T');
 
     internal void Read(ChatSession chat, VoiceMenu menu, Action<ChatSession> submit, Action preview)
     {
+        if (suppressOpeningKey && (!openKeyHeld() || OpenPressed))
+            suppressOpeningKey = false;
+
         if (Pressed(KeyCode.F9, Key.F9) || (chat.IsOpen && Pressed(KeyCode.Tab, Key.Tab)))
             chat.InMenu = !chat.InMenu;
         else if (Pressed(KeyCode.F7, Key.F7))
@@ -26,15 +37,15 @@ internal sealed class ChatKeyboard(Func<KeyCode, bool> legacy, Func<Key, bool> m
 
     private void ReadEditor(ChatSession chat, Action<ChatSession> submit)
     {
-        if (chat.IsOpen && Pressed(KeyCode.Escape, Key.Escape))
-            chat.Close();
-        else if (Enter)
+        if (!chat.IsOpen && OpenPressed)
         {
-            if (chat.IsOpen)
-                submit(chat);
-            else
-                chat.Open();
+            suppressOpeningKey = true;
+            chat.Open();
         }
+        else if (chat.IsOpen && Pressed(KeyCode.Escape, Key.Escape))
+            chat.Close();
+        else if (chat.IsOpen && Enter)
+            submit(chat);
     }
 
     private void ReadMenu(ChatSession chat, VoiceMenu menu, Action preview)

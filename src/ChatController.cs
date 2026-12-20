@@ -10,14 +10,15 @@ namespace ChatDeTexto;
 
 internal sealed class ChatController : MonoBehaviour, IOnEventCallback
 {
-    private static readonly ChatKeyboard Keys = new(Input.GetKeyDown,
-        key => Keyboard.current?[key].wasPressedThisFrame == true);
+    private readonly ChatKeyboard keys = new(Input.GetKeyDown,
+        key => Keyboard.current?[key].wasPressedThisFrame == true,
+        () => Input.GetKey(KeyCode.T) || Keyboard.current?.tKey.isPressed == true);
     private ChatOverlay? overlay;
     private ChatSession? session;
     private VoiceChannel? channel;
     private double hintUntil;
 
-    internal bool IsTyping => session is { IsOpen: true } or { InMenu: true };
+    internal bool BlocksGameInput => session != null && keys.CapturesGameInput(session) && CanShow;
 
     internal static bool CanChat => Player.localPlayer != null && PlayerVoiceHandler.Instance != null
         && PlayerVoiceHandler.Instance.AllowedToCommunicate;
@@ -65,11 +66,11 @@ internal sealed class ChatController : MonoBehaviour, IOnEventCallback
             return;
 
         bool wasInMenu = chat.InMenu;
-        Keys.Read(chat, channel.Menu, Submit, channel.Preview);
+        keys.Read(chat, channel.Menu, Submit, channel.Preview);
         if (chat.InMenu && !wasInMenu)
             channel.Menu.Refresh();
 
-        if (IsTyping)
+        if (chat.UsesKeyboard)
             hintUntil = -1;
     }
 
@@ -77,6 +78,9 @@ internal sealed class ChatController : MonoBehaviour, IOnEventCallback
     {
         if (CurrentSession is { } chat && channel != null && CanShow)
         {
+            var input = Event.current;
+            if (chat.IsOpen && input.type == EventType.KeyDown && keys.IsOpeningKey(input.keyCode, input.character))
+                input.Use();
             overlay ??= new ChatOverlay();
             overlay.Draw(chat, channel.Menu, hintUntil);
         }
