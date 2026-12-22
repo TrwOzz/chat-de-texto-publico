@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.IO.Compression;
 using ChatDeTexto;
 using ExitGames.Client.Photon;
 using Photon.Realtime;
@@ -13,6 +14,12 @@ internal static class Program
 
     private static void Main(string[] args)
     {
+        if (args is ["--package", var path])
+        {
+            TestPackage(path);
+            return;
+        }
+
         Action[] tests =
         {
             PluginDiscovery, OpenWithT, JumpAndChat, EnterFromKeyboard, VoiceShortcuts, MenuShortcuts, VoiceFromKeyboard,
@@ -27,6 +34,18 @@ internal static class Program
         }
         if (args.Length == 1)
             TestPiperModels(args[0]);
+    }
+
+    private static void TestPackage(string path)
+    {
+        using var archive = ZipFile.OpenRead(path);
+        foreach (string file in new[] { "ChatDeTexto.dll", "ChatDeTexto.Voz.exe", "README.md", "Vozes/LEIA-ME.txt" })
+        {
+            string entry = "Plugins/ChatDeTexto/" + file;
+            if (archive.GetEntry(entry) is not { Length: > 0 })
+                throw new System.IO.InvalidDataException($"Arquivo ausente ou vazio no ZIP: {entry}");
+        }
+        Console.WriteLine("OK  TestPackage");
     }
 
     private static void TestPiperModels(string folder)

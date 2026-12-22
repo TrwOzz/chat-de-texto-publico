@@ -1,0 +1,13 @@
+Como adicionar uma voz ao chat
+
+1. Instale o Piper conforme a seção "Adicionar vozes do Piper" do README.md
+   que fica na pasta ChatDeTexto.
+2. Copie para esta pasta o modelo .onnx e a configuração .onnx.json.
+   Se a voz incluir um arquivo .onnx.data, copie esse arquivo também.
+   Mantenha os nomes originais.
+3. Na partida, feche e reabra o menu F9. Na linha Voz, use as setas
+   para os lados e pressione Enter para ouvir uma prévia.
+4. Para ler suas mensagens em voz alta, ative "Enviar com voz" no menu.
+
+Só quem envia a mensagem precisa instalar a voz. As vozes do Windows
+funcionam sem o Piper.

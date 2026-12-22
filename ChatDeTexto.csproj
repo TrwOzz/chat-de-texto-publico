@@ -16,6 +16,7 @@
     </PropertyGroup>
     <MakeDir Directories="dist" />
     <Copy SourceFiles="$(TargetPath);$(TargetDir)ChatDeTexto.Voz.exe;README.md" DestinationFolder="$(Stage)\Plugins\ChatDeTexto" />
+    <Copy SourceFiles="Vozes\LEIA-ME.txt" DestinationFolder="$(Stage)\Plugins\ChatDeTexto\Vozes" />
     <ZipDirectory SourceDirectory="$(Stage)" DestinationFile="dist\ChatDeTexto.zip" Overwrite="true" />
   </Target>
 </Project>
